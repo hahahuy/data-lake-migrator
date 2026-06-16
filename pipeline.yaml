@@ -1,0 +1,30 @@
+source:
+  type: postgres
+  host: localhost
+  port: 5432
+  database: payments
+  user: migrator
+  password: migrator_pass
+
+tables:
+  - name: transactions
+    partition_key: created_at
+    cursor_key: id
+    batch_size: 10000
+    schema_overrides:
+      metadata: jsonb_to_string
+
+  - name: users
+    partition_key: id
+    cursor_key: updated_at
+    batch_size: 5000
+
+target:
+  type: s3
+  endpoint: http://localhost:9000
+  region: us-east-1
+  bucket: data-lake
+  access_key: minioadmin
+  secret_key: minioadmin
+  compression: zstd
+  target_file_size_mb: 128
